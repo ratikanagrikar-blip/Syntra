@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SYNTRA - Live Navigation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .fill-icon { font-variation-settings: 'FILL' 1; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FFFDF4; color: #1a1b1f; }
+  .glass-panel { background: rgba(255,255,255,0.9); backdrop-filter: blur(12px); border: 1px solid #E8E2C7; }
+  .route-path { stroke-dasharray: 8; animation: dash 30s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -1000; } }
+  .pulse-error { animation: pulse-red 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+  @keyframes pulse-red { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.8;transform:scale(1.02)} }
+</style>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class",theme:{ extend:{
+    colors:{ "background":"#FFFDF4","primary":"#1F4072","on-primary":"#ffffff","primary-container":"#1F4072","secondary-container":"#FFF3B4","surface":"#ffffff","on-surface":"#1a1b1f","on-surface-variant":"#43474f","outline-variant":"#E8E2C7","error":"#ba1a1a","error-container":"#ffdad6","on-error-container":"#93000a","success":"#2D6A4F" },
+    spacing:{ "stack-md":"12px","container-margin":"20px","stack-sm":"4px","card-padding":"16px","base":"8px","stack-lg":"24px" },
+    fontSize:{ "headline-md":["24px",{"lineHeight":"32px","fontWeight":"600"}],"label-lg":["14px",{"lineHeight":"20px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"500"}],"eta-display":["22px",{"lineHeight":"24px","fontWeight":"700"}] }
+  }}}
+</script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Trip Screen -->
+<div id="tripScreen">
+  <!-- Google Map -->
+  <div id="liveMap" class="w-full h-64 bg-gray-100 relative">
+    <div class="absolute inset-0 flex flex-col items-center justify-center text-on-surface-variant" id="liveMapPlaceholder">
+      <span class="material-symbols-outlined text-5xl text-primary/30 mb-2">near_me</span>
+      <p class="text-label-md">Live map loading...</p>
+    </div>
+    <!-- ETA overlay -->
+    <div class="absolute top-3 left-3 glass-panel rounded-2xl px-4 py-2 z-10 flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary fill-icon text-[18px]">schedule</span>
+      <span class="font-bold text-primary" id="etaDisplay" style="font-size:16px">– min</span>
+    </div>
+    <!-- SOS FAB -->
+    <a href="sos.html" class="absolute top-3 right-3 z-10 w-12 h-12 bg-error rounded-full flex items-center justify-center text-white font-bold text-[11px] shadow-lg" style="letter-spacing:1px">SOS</a>
+  </div>
+
+  <!-- Delay Banner -->
+  <div id="delayBanner" class="hidden mx-4 mt-3 bg-error-container rounded-xl p-3 flex items-start gap-2 pulse-error border border-error/20">
+    <span class="material-symbols-outlined text-error fill-icon flex-shrink-0">warning</span>
+    <div>
+      <p class="font-bold text-on-error-container text-label-lg" id="delayTitle">Delay Detected</p>
+      <p class="text-label-md text-on-error-container/80 mt-0.5" id="delayDetail">Please check alternatives.</p>
+      <button onclick="window.location.href='routes.html'" class="text-label-md font-bold text-primary mt-1">View alternatives →</button>
+    </div>
+  </div>
+
+  <!-- Current Step -->
+  <div class="mx-4 mt-3 glass-panel rounded-2xl p-4">
+    <p class="text-label-md text-on-surface-variant mb-1">Current Step</p>
+    <p class="font-bold text-primary" id="currentStep" style="font-size:16px">Journey starting...</p>
+    <p class="text-label-md text-on-surface-variant mt-1" id="tripMeta">Calculating ETA...</p>
+  </div>
+
+  <!-- Legs progress -->
+  <div class="mx-4 mt-3 bg-surface rounded-2xl p-4 border border-outline-variant" id="legsProgress"></div>
+
+  <!-- Action Buttons -->
+  <div class="mx-4 mt-3 flex gap-3">
+    <button onclick="window.location.href='sos.html'" class="flex-1 bg-error-container text-on-error-container py-3 rounded-xl font-bold text-label-lg flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined fill-icon text-[18px]">sos</span>SOS Alert
+    </button>
+    <button onclick="shareLocation()" class="flex-1 bg-primary-container text-on-primary py-3 rounded-xl font-bold text-label-lg flex items-center justify-center gap-2 bg-primary">
+      <span class="material-symbols-outlined text-[18px]">share_location</span>Share
+    </button>
+  </div>
+
+  <div class="px-4 mt-3 pb-8">
+    <button id="endTripBtn" class="w-full bg-primary text-on-primary py-4 rounded-2xl font-bold flex items-center justify-center gap-2 shadow-lg" style="font-size:16px">
+      <span class="material-symbols-outlined fill-icon">flag</span>End Journey & Rate Trip
+    </button>
+  </div>
+</div>
+
+<!-- Feedback Screen -->
+<div id="feedbackScreen" class="hidden fixed inset-0 bg-background overflow-y-auto z-50">
+  <div class="bg-primary text-on-primary p-8 text-center">
+    <div class="text-5xl mb-3">🎉</div>
+    <h2 class="font-bold mb-1" style="font-size:24px">Journey Complete!</h2>
+    <p class="text-on-primary/80 text-label-lg" id="feedbackSummary">You reached your destination safely.</p>
+  </div>
+  <div class="px-container-margin py-stack-lg space-y-4">
+    <div class="bg-surface rounded-2xl p-card-padding border border-outline-variant">
+      <h3 class="font-bold text-primary text-center mb-1" style="font-size:16px">Rate your experience</h3>
+      <p class="text-label-md text-on-surface-variant text-center mb-3">How was your journey?</p>
+      <div class="flex justify-center gap-2 mb-4" id="starRating">
+        <button class="star-btn p-1" data-star="1"><span class="material-symbols-outlined text-4xl text-yellow-400 fill-icon">star</span></button>
+        <button class="star-btn p-1" data-star="2"><span class="material-symbols-outlined text-4xl text-yellow-400 fill-icon">star</span></button>
+        <button class="star-btn p-1" data-star="3"><span class="material-symbols-outlined text-4xl text-yellow-400 fill-icon">star</span></button>
+        <button class="star-btn p-1" data-star="4"><span class="material-symbols-outlined text-4xl text-yellow-400 fill-icon">star</span></button>
+        <button class="star-btn p-1" data-star="5"><span class="material-symbols-outlined text-4xl text-yellow-400">star</span></button>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-4" id="tagChips">
+        <div class="tag-chip px-3 py-1.5 rounded-full border border-outline-variant text-label-lg text-primary cursor-pointer hover:bg-secondary-container" data-tag="safe">🛡️ Safe driving</div>
+        <div class="tag-chip px-3 py-1.5 rounded-full border border-outline-variant text-label-lg text-primary cursor-pointer hover:bg-secondary-container" data-tag="ontime">⏰ On time</div>
+        <div class="tag-chip px-3 py-1.5 rounded-full border border-outline-variant text-label-lg text-primary cursor-pointer hover:bg-secondary-container" data-tag="clean">✨ Clean</div>
+        <div class="tag-chip px-3 py-1.5 rounded-full border border-outline-variant text-label-lg text-primary cursor-pointer hover:bg-secondary-container" data-tag="polite">😊 Polite</div>
+      </div>
+      <textarea id="feedbackComment" class="w-full p-3 border border-outline-variant rounded-xl text-body-md resize-none focus:outline-none focus:border-primary" rows="3" placeholder="Any comments? (optional)"></textarea>
+    </div>
+    <button id="submitFeedbackBtn" class="w-full bg-primary text-on-primary py-4 rounded-2xl font-bold text-label-lg shadow-lg">Submit & Go Home</button>
+    <button id="reportMisconductBtn" class="w-full bg-error-container text-on-error-container py-3 rounded-xl font-bold text-label-lg">⚠️ Report Issue</button>
+  </div>
+</div>
+
+<script src="../api.js"></script>
+<script>
+const route = JSON.parse(sessionStorage.getItem('syntra_selected_route')||'null');
+const destination = sessionStorage.getItem('syntra_destination')||'Destination';
+const GOOGLE_MAPS_KEY = 'AIzaSyB39Jx4B60cXPWKtA54zPX9EeXx4Ln23fw';
+let selectedRating = 4, selectedTags = [], monitorInterval;
+
+const modeIcons = { walk:'directions_walk',bus:'directions_bus',metro:'directions_subway',auto:'electric_rickshaw',cab:'local_taxi',train:'train' };
+const modeColors = { walk:'#2e7d32',bus:'#e65100',metro:'#1565c0',auto:'#c62828',cab:'#6a1b9a',train:'#283593' };
+
+function loadLiveMap() {
+  const origin = sessionStorage.getItem('syntra_origin')||'';
+  if (false) {
+    document.getElementById('liveMapPlaceholder').innerHTML = '<span class="material-symbols-outlined text-5xl text-primary/30 mb-2">near_me</span><p class="text-label-md text-center px-4">Add Google Maps API key to see live navigation</p>';
+    return;
+  }
+  const script = document.createElement('script');
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_KEY}&libraries=places,directions&callback=initLiveMap`;
+  script.async = true;
+  document.head.appendChild(script);
+  window.initLiveMap = function() {
+    document.getElementById('liveMapPlaceholder').style.display='none';
+    const map = new google.maps.Map(document.getElementById('liveMap'), { zoom:14, mapTypeId:'roadmap', disableDefaultUI:true, zoomControl:true });
+    const svc = new google.maps.DirectionsService();
+    const renderer = new google.maps.DirectionsRenderer({ map, suppressMarkers:false, polylineOptions:{strokeColor:'#1F4072',strokeWeight:5} });
+    svc.route({ origin, destination, travelMode:google.maps.TravelMode.TRANSIT, transitOptions:{ modes:[google.maps.TransitMode.BUS,google.maps.TransitMode.SUBWAY,google.maps.TransitMode.TRAIN] } }, (res,status) => {
+      if (status==='OK') { renderer.setDirections(res); map.setCenter(res.routes[0].bounds.getCenter()); }
+    });
+    if (navigator.geolocation) {
+      navigator.geolocation.watchPosition(pos => {
+        map.setCenter({ lat:pos.coords.latitude, lng:pos.coords.longitude });
+        new google.maps.Marker({ position:{ lat:pos.coords.latitude, lng:pos.coords.longitude }, map, icon:{ path:google.maps.SymbolPath.CIRCLE, scale:8, fillColor:'#1F4072', fillOpacity:1, strokeColor:'white', strokeWeight:2 } });
+      });
+    }
+  };
+}
+
+function renderLegs() {
+  if (!route?.legs?.length) return;
+  document.getElementById('legsProgress').innerHTML = '<p class="text-label-md text-on-surface-variant mb-3 font-bold">Journey Steps</p>' + route.legs.map((leg,i) => `
+    <div class="flex gap-3 mb-3 items-start">
+      <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background:${modeColors[leg.mode]||'#1F4072'}">
+        <span class="material-symbols-outlined text-white fill-icon" style="font-size:13px">${modeIcons[leg.mode]||'route'}</span>
+      </div>
+      <div>
+        <p class="font-bold text-on-surface text-label-lg">${leg.from||'–'} → ${leg.to||'–'}</p>
+        <p class="text-label-md text-on-surface-variant">${leg.mode} · ~${leg.durationMins||'?'} min</p>
+      </div>
+    </div>`).join('');
+  if (route.legs[0]) document.getElementById('currentStep').textContent = `${route.legs[0].from} → ${route.legs[0].to}`;
+}
+
+async function loadETA() {
+  if (!route) return;
+  try {
+    const res = await SyntraAPI.predictETA(route);
+    const eta = res.data;
+    document.getElementById('etaDisplay').textContent = (eta.totalMinutes||'–')+' min';
+    document.getElementById('tripMeta').textContent = `Arriving ~${eta.estimatedArrival||new Date(Date.now()+(eta.totalMinutes||30)*60000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+    if (eta.isDelayed) {
+      document.getElementById('delayBanner').classList.remove('hidden');
+      document.getElementById('delayTitle').textContent = `Delay: +${eta.totalDelayMins||'?'} mins`;
+      document.getElementById('delayDetail').textContent = eta.notifications?.[0]?.message||'Delay detected on your route.';
+    }
+  } catch(e) {
+    if (route) { document.getElementById('etaDisplay').textContent=(route.estimatedMinutes||'–')+' min'; document.getElementById('tripMeta').textContent='Using estimate (offline)'; }
+  }
+}
+
+// Stars
+document.querySelectorAll('.star-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    selectedRating = parseInt(btn.dataset.star);
+    document.querySelectorAll('.star-btn .material-symbols-outlined').forEach((s,i) => {
+      s.style.fontVariationSettings = i < selectedRating ? "'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24" : "'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24";
+    });
+  });
+});
+document.querySelectorAll('.tag-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    chip.classList.toggle('bg-secondary-container');
+    chip.classList.toggle('border-primary');
+    const tag = chip.dataset.tag;
+    selectedTags = selectedTags.includes(tag) ? selectedTags.filter(t=>t!==tag) : [...selectedTags,tag];
+  });
+});
+
+document.getElementById('endTripBtn').addEventListener('click', () => {
+  clearInterval(monitorInterval);
+  document.getElementById('tripScreen').style.display='none';
+  document.getElementById('feedbackScreen').classList.remove('hidden');
+  const fare = route?.estimatedFare;
+  document.getElementById('feedbackSummary').textContent = `You reached ${destination} safely.${fare?` Fare: ₹${fare.min}–${fare.max}`:''}`;
+});
+
+document.getElementById('submitFeedbackBtn').addEventListener('click', async () => {
+  const driverId = sessionStorage.getItem('syntra_driver_id')||'d1';
+  const user = JSON.parse(localStorage.getItem('syntra_user')||'{"id":"u1"}');
+  try {
+    await SyntraAPI.submitReview(driverId, { userId:user.id, rating:selectedRating, comment:document.getElementById('feedbackComment').value, tags:selectedTags });
+    if (route) await SyntraAPI.logTrip(user.id, { from:sessionStorage.getItem('syntra_origin'), to:destination, modes:route.modes||route.legs?.map(l=>l.mode), cost:route.estimatedFare?.min });
+  } catch(e) {}
+  window.location.href = 'home.html';
+});
+
+document.getElementById('reportMisconductBtn').addEventListener('click', async () => {
+  const reason = prompt('Please describe what happened:');
+  if (!reason) return;
+  try { await SyntraAPI.reportDriver('d1',{reason,userId:'u1'}); } catch(e) {}
+  alert('Report filed. Our team will review shortly.');
+});
+
+function shareLocation() {
+  if (navigator.share) navigator.share({ title:'My SYNTRA Trip', text:`Tracking my journey to ${destination} on SYNTRA.` });
+}
+
+monitorInterval = setInterval(async () => {
+  if (!route) return;
+  try {
+    const res = await SyntraAPI.monitorDelay('journey-live', 0, route);
+    if (res.data?.notification) {
+      const n = res.data.notification;
+      document.getElementById('delayBanner').classList.remove('hidden');
+      document.getElementById('delayTitle').textContent = n.title||'Delay Alert';
+      document.getElementById('delayDetail').textContent = n.body||n.message;
+    }
+  } catch(e) {}
+}, 30000);
+
+loadETA(); renderLegs(); loadLiveMap();
+window.addEventListener('beforeunload', () => clearInterval(monitorInterval));
+</script>
+
+<script>
+(function fixNav(){
+  document.querySelectorAll('nav a').forEach(a => {
+    const icon = a.querySelector('.material-symbols-outlined');
+    const txt = (a.textContent || '').trim().toLowerCase();
+    if (txt.includes('home')) a.href = 'home.html';
+    else if (txt.includes('route') || txt.includes('map') || txt.includes('directions')) a.href = 'routes.html';
+    else if (txt.includes('safety') || txt.includes('shield') || txt.includes('security')) a.href = 'safety-guard.html';
+    else if (txt.includes('profile') || txt.includes('person') || txt.includes('setting')) a.href = 'profile.html';
+  });
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SYNTRA - Route Options</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .route-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .route-card:active { transform: scale(0.98); }
+  .custom-scrollbar::-webkit-scrollbar { width: 0px; background: transparent; }
+</style>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode:"class",
+    theme:{ extend:{
+      colors:{
+        "background":"#FFFDF4","on-background":"#1A1C1E","primary":"#1F4072","on-primary":"#FFFFFF",
+        "primary-container":"#D6E3FF","on-primary-container":"#001B3E","secondary":"#E8B923",
+        "on-secondary":"#000000","secondary-container":"#FFF3B4","on-secondary-container":"#251A00",
+        "surface":"#FFFFFF","on-surface":"#1A1C1E","surface-variant":"#E8E2C7",
+        "on-surface-variant":"#47473A","outline":"#787769","outline-variant":"#C8C7B6",
+        "surface-container":"#F5F3E7","surface-container-high":"#EFEBD9",
+        "error":"#BA1A1A","success":"#2D6A4F"
+      },
+      spacing:{ "stack-md":"12px","gutter":"12px","container-margin":"20px","stack-sm":"4px","card-padding":"16px","base":"8px","stack-lg":"24px" },
+      fontSize:{
+        "headline-md":["24px",{"lineHeight":"32px","fontWeight":"600"}],
+        "label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],
+        "label-md":["12px",{"lineHeight":"16px","fontWeight":"500"}],
+        "body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],
+        "eta-display":["22px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"700"}]
+      }
+    }}
+  }
+</script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-50 bg-background/80 backdrop-blur-md flex justify-between items-center w-full px-container-margin py-stack-md border-b border-outline-variant/30">
+  <div class="flex items-center gap-3">
+    <button onclick="window.location.href='home.html'" class="p-2 -ml-2 hover:bg-surface-container rounded-full transition-colors">
+      <span class="material-symbols-outlined text-primary">arrow_back</span>
+    </button>
+    <h1 class="text-headline-md font-bold text-on-background">Route Options</h1>
+  </div>
+  <button onclick="window.location.href='home.html'" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-outline hover:bg-surface-container transition-colors">
+    <span class="text-label-md text-primary">Edit</span>
+    <span class="material-symbols-outlined text-primary text-[18px]">edit</span>
+  </button>
+</header>
+
+<main class="flex-1 px-container-margin pb-32">
+  <!-- Journey context -->
+  <section class="mt-4 mb-stack-lg p-4 bg-surface border border-outline-variant rounded-xl">
+    <div class="flex items-center gap-4">
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-2.5 h-2.5 rounded-full border-2 border-primary"></div>
+        <div class="w-0.5 h-6 bg-outline-variant"></div>
+        <span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings:'FILL' 1;">location_on</span>
+      </div>
+      <div class="flex-1">
+        <div class="mb-3">
+          <p class="text-label-md text-on-surface-variant">From</p>
+          <p class="text-body-md font-bold text-on-background" id="originLabel">—</p>
+        </div>
+        <div>
+          <p class="text-label-md text-on-surface-variant">To</p>
+          <p class="text-body-md font-bold text-on-background" id="destLabel">—</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter chips -->
+  <div class="sticky top-[72px] z-40 bg-background/95 backdrop-blur-sm -mx-container-margin px-container-margin py-3 mb-4 overflow-x-auto custom-scrollbar flex gap-2 items-center">
+    <button class="filter-chip active-chip flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary whitespace-nowrap shadow-sm" data-priority="fastest">
+      <span class="material-symbols-outlined text-[18px]">bolt</span>
+      <span class="text-label-lg">Fastest</span>
+    </button>
+    <button class="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container whitespace-nowrap border border-outline-variant" data-priority="cheapest">
+      <span class="material-symbols-outlined text-[18px]">payments</span>
+      <span class="text-label-lg">Cheapest</span>
+    </button>
+    <button class="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container text-on-surface whitespace-nowrap border border-outline-variant" data-priority="safest">
+      <span class="material-symbols-outlined text-[18px]">security</span>
+      <span class="text-label-lg">Safest</span>
+    </button>
+    <button class="filter-chip flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container text-on-surface whitespace-nowrap border border-outline-variant" data-priority="greenest">
+      <span class="material-symbols-outlined text-[18px]">eco</span>
+      <span class="text-label-lg">Greenest</span>
+    </button>
+  </div>
+
+  <!-- Route cards -->
+  <div class="space-y-stack-md" id="routesList">
+    <div class="text-center py-12 text-on-surface-variant">
+      <div class="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
+      Finding best routes...
+    </div>
+  </div>
+</main>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 w-full z-50 bg-white border-t border-outline-variant shadow-[0_-4px_24px_rgba(31,64,114,0.06)] px-4 pb-6 pt-2 flex justify-around items-center">
+  <a href="home.html" class="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary transition-colors">
+    <div class="px-5 py-1.5"><span class="material-symbols-outlined">home</span></div>
+    <span class="text-label-md">Home</span>
+  </a>
+  <a href="routes.html" class="flex flex-col items-center justify-center gap-1 text-primary group">
+    <div class="bg-secondary-container rounded-full px-5 py-1.5"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">directions_transit</span></div>
+    <span class="text-label-md font-bold">Routes</span>
+  </a>
+  <a href="safety-guard.html" class="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary transition-colors">
+    <div class="px-5 py-1.5"><span class="material-symbols-outlined">security</span></div>
+    <span class="text-label-md">Safety</span>
+  </a>
+  <a href="profile.html" class="flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary transition-colors">
+    <div class="px-5 py-1.5"><span class="material-symbols-outlined">person</span></div>
+    <span class="text-label-md">Profile</span>
+  </a>
+</nav>
+
+<script src="../api.js"></script>
+<script>
+const origin      = sessionStorage.getItem('syntra_origin') || 'Current Location';
+const destination = sessionStorage.getItem('syntra_destination') || 'Destination';
+const womenMode   = sessionStorage.getItem('syntra_womenMode') === 'true';
+
+document.getElementById('originLabel').textContent = origin;
+document.getElementById('destLabel').textContent   = destination;
+
+const modeIcons = {
+  walk:'directions_walk', bus:'directions_bus', metro:'directions_subway',
+  auto:'electric_rickshaw', cab:'local_taxi', train:'train'
+};
+
+// Sort routes — always fastest to slowest (by minutes), then apply secondary sort by filter
+function sortRoutes(routes, priority) {
+  const arr = [...routes];
+  if (priority === 'fastest')  return arr.sort((a,b) => (a.estimatedMinutes||999) - (b.estimatedMinutes||999));
+  if (priority === 'cheapest') return arr.sort((a,b) => (a.estimatedFare?.min||a.fare?.min||999) - (b.estimatedFare?.min||b.fare?.min||999));
+  if (priority === 'safest')   return arr.sort((a,b) => (b.safetyScore||0) - (a.safetyScore||0));
+  if (priority === 'greenest') return arr.sort((a,b) => (a.carbonKg||999) - (b.carbonKg||999));
+  return arr.sort((a,b) => (a.estimatedMinutes||999) - (b.estimatedMinutes||999));
+}
+
+// Which route index is "recommended" (fastest + good safety + reasonable fare)
+function getRecommendedIndex(routes) {
+  if (!routes.length) return 0;
+  let bestScore = -1, bestIdx = 0;
+  routes.forEach((r,i) => {
+    const timeFactor  = 1 / ((r.estimatedMinutes||60) + 1);
+    const safeFactor  = (r.safetyScore||80) / 100;
+    const fareFactor  = 1 / ((r.estimatedFare?.min||r.fare?.min||100) + 1);
+    const score = timeFactor*0.5 + safeFactor*0.3 + fareFactor*0.2;
+    if (score > bestScore) { bestScore = score; bestIdx = i; }
+  });
+  return bestIdx;
+}
+
+function renderRoutes(routes, priority) {
+  const sorted = sortRoutes(routes, priority);
+  const recIdx = getRecommendedIndex(sorted);
+  const container = document.getElementById('routesList');
+  if (!sorted.length) {
+    container.innerHTML = '<div class="text-center py-12 text-on-surface-variant"><span class="material-symbols-outlined text-5xl block mb-3">route</span>No routes found. Try a different destination.</div>';
+    return;
+  }
+  container.innerHTML = sorted.map((route, i) => {
+    const modes = route.modes || route.legs?.map(l=>l.mode).filter((v,j,a)=>a.indexOf(v)===j) || ['bus'];
+    const modesHtml = modes.map((m,idx) => `
+      ${idx>0?'<span class="material-symbols-outlined text-[16px] text-on-surface-variant">chevron_right</span>':''}
+      <span class="material-symbols-outlined text-[20px] text-on-surface-variant">${modeIcons[m]||'directions_bus'}</span>`).join('');
+    const fare = route.estimatedFare || route.fare || {};
+    const mins = route.estimatedMinutes || route.duration || '–';
+    const safetyPct = route.safetyScore || 88;
+    const co2 = route.carbonKg ? route.carbonKg+' kg CO₂' : 'Low CO₂';
+    const isRec = (i === recIdx);
+
+    return `
+    <div class="route-card relative bg-surface p-card-padding rounded-2xl shadow-sm border ${isRec?'border-primary':'border-outline-variant'} hover:border-primary/40 cursor-pointer" onclick="selectRoute(${i})">
+      ${isRec ? `
+        <div class="absolute top-3 right-3 flex items-center gap-1 bg-primary text-on-primary px-2 py-0.5 rounded-full" style="font-size:10px;font-weight:700;">
+          <span class="material-symbols-outlined" style="font-size:11px;font-variation-settings:'FILL' 1;">star</span>
+          RECOMMENDED
+        </div>` : ''}
+      <div class="flex justify-between items-start mb-stack-md ${isRec?'pr-28':''}">
+        <div>
+          <h3 class="text-eta-display font-bold text-primary">${mins} min</h3>
+        </div>
+        <div class="text-right ${isRec?'hidden':''}">
+          <p class="text-headline-md font-bold text-on-background">₹${fare.min||'–'}${fare.max?'–'+fare.max:''}</p>
+          <div class="flex items-center gap-1 text-[11px] font-bold text-success justify-end">
+            <span class="material-symbols-outlined text-[14px]">verified</span>
+            <span>${safetyPct}% Safety</span>
+          </div>
+        </div>
+        ${isRec ? `<div class="text-right">
+          <p class="text-headline-md font-bold text-on-background">₹${fare.min||'–'}${fare.max?'–'+fare.max:''}</p>
+          <div class="flex items-center gap-1 text-[11px] font-bold text-success justify-end">
+            <span class="material-symbols-outlined text-[14px]">verified</span>
+            <span>${safetyPct}% Safety</span>
+          </div>
+        </div>` : ''}
+      </div>
+      <div class="flex items-center gap-2 mb-stack-md text-on-surface-variant">${modesHtml}</div>
+      <div class="pt-stack-md border-t border-outline-variant flex justify-between items-center">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-on-surface-variant text-[18px]">eco</span>
+          <p class="text-label-md text-on-surface-variant">${co2}</p>
+        </div>
+        <button class="text-primary font-bold text-label-lg flex items-center gap-1">
+          Details <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  window._routes = sorted;
+}
+
+function selectRoute(index) {
+  sessionStorage.setItem('syntra_selected_route', JSON.stringify(window._routes[index]));
+  window.location.href = 'route-detail.html';
+}
+
+let currentPriority = 'fastest';
+
+async function loadRoutes(priority = 'fastest') {
+  currentPriority = priority;
+  document.getElementById('routesList').innerHTML = '<div class="text-center py-12 text-on-surface-variant"><div class="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>Finding best routes...</div>';
+  try {
+    const res = await SyntraAPI.findRoutes(origin, destination, womenMode, 'recommended');
+    const routes = res.data?.routes || res.data || [];
+    renderRoutes(routes, priority);
+  } catch(e) {
+    document.getElementById('routesList').innerHTML = `<div class="text-center py-12 text-on-surface-variant"><span class="material-symbols-outlined text-5xl block mb-3">wifi_off</span>Could not load routes.<br><small>${e.message}</small></div>`;
+  }
+}
+
+// Filter chip logic
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => {
+      c.className = 'filter-chip flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container text-on-surface whitespace-nowrap border border-outline-variant';
+    });
+    chip.className = 'filter-chip active-chip flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary whitespace-nowrap shadow-sm';
+    loadRoutes(chip.dataset.priority);
+  });
+});
+
+loadRoutes('fastest');
+</script>
+
+<script>
+(function fixNav(){
+  document.querySelectorAll('nav a').forEach(a => {
+    const icon = a.querySelector('.material-symbols-outlined');
+    const txt = (a.textContent || '').trim().toLowerCase();
+    if (txt.includes('home')) a.href = 'home.html';
+    else if (txt.includes('route') || txt.includes('map') || txt.includes('directions')) a.href = 'routes.html';
+    else if (txt.includes('safety') || txt.includes('shield') || txt.includes('security')) a.href = 'safety-guard.html';
+    else if (txt.includes('profile') || txt.includes('person') || txt.includes('setting')) a.href = 'profile.html';
+  });
+})();
+</script>
+
+</body>
+</html>

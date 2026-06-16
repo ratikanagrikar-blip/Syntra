@@ -1,0 +1,12 @@
+{
+  "name": "syntra",
+  "version": "1.0.0",
+  "description": "SYNTRA — Multi-modal Indian transit app",
+  "scripts": {
+    "install:all": "cd backend && npm install",
+    "backend": "cd backend && node src/server.js",
+    "dev:backend": "cd backend && npx nodemon src/server.js",
+    "frontend": "cd frontend && npx serve . -p 5500",
+    "dev": "npm run dev:backend & npm run frontend"
+  }
+}

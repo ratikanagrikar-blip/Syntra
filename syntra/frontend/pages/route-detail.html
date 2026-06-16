@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SYNTRA - Route Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .journey-line { position:absolute;left:11px;top:24px;bottom:-8px;width:2px;background:repeating-linear-gradient(to bottom,#747780 0%,#747780 50%,transparent 50%,transparent 100%);background-size:2px 8px; }
+  .journey-line-solid { position:absolute;left:11px;top:24px;bottom:-8px;width:2px;background-color:#1F4072; }
+  .glass-panel { background:rgba(255,253,244,0.7);backdrop-filter:blur(12px); }
+</style>
+<script id="tailwind-config">
+  tailwind.config = { darkMode:"class",theme:{ extend:{
+    colors:{ "background":"#FFFDF4","primary":"#1F4072","on-primary":"#ffffff","primary-container":"#1F4072","secondary-container":"#FFF3B4","on-secondary-container":"#4e4719","surface":"#ffffff","on-surface":"#1a1b1f","on-surface-variant":"#43474f","outline":"#747780","outline-variant":"#E8E2C7","error":"#ba1a1a","surface-container-high":"#e8e7ec" },
+    spacing:{ "stack-md":"12px","container-margin":"20px","stack-sm":"4px","card-padding":"16px","base":"8px","stack-lg":"24px" },
+    fontSize:{ "headline-md":["24px",{"lineHeight":"32px","fontWeight":"600"}],"label-lg":["14px",{"lineHeight":"20px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"500"}],"body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],"eta-display":["22px",{"lineHeight":"24px","fontWeight":"700"}] }
+  }}}
+</script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-40 bg-background/80 glass-panel px-container-margin py-stack-md flex justify-between items-center border-b border-outline-variant/30">
+  <div class="flex items-center gap-4">
+    <button onclick="window.location.href='routes.html'" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active:scale-95">
+      <span class="material-symbols-outlined text-primary">arrow_back</span>
+    </button>
+    <h1 class="text-headline-md font-semibold text-primary">Route Details</h1>
+  </div>
+  <div class="flex gap-2">
+    <button class="w-10 h-10 flex items-center justify-center rounded-full text-primary hover:bg-surface-container-high">
+      <span class="material-symbols-outlined">share</span>
+    </button>
+  </div>
+</header>
+
+<!-- Google Map -->
+<div id="map" class="w-full h-56 bg-gray-100 relative">
+  <div class="absolute inset-0 flex flex-col items-center justify-center text-on-surface-variant" id="mapPlaceholder">
+    <span class="material-symbols-outlined text-5xl text-primary/30 mb-2">map</span>
+    <p class="text-label-md">Loading map...</p>
+  </div>
+</div>
+
+<main class="flex-1 px-container-margin pb-32 pt-4 space-y-4">
+
+  <!-- Summary -->
+  <section class="bg-surface rounded-2xl p-card-padding border border-outline-variant shadow-sm">
+    <div class="flex justify-between items-center mb-3">
+      <div>
+        <p class="text-label-md text-on-surface-variant mb-1">Total Duration</p>
+        <p class="font-bold text-primary" id="totalTime" style="font-size:28px">– min</p>
+      </div>
+      <div class="text-right">
+        <p class="text-label-md text-on-surface-variant mb-1">Estimated Fare</p>
+        <p class="font-bold text-on-surface" id="totalFare" style="font-size:22px">₹–</p>
+      </div>
+    </div>
+    <div class="flex gap-4 pt-3 border-t border-outline-variant">
+      <div class="flex items-center gap-1"><span class="material-symbols-outlined text-success text-[18px]">eco</span><span class="text-label-md text-on-surface-variant" id="co2Stat">–</span></div>
+      <div class="flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[18px]">security</span><span class="text-label-md text-on-surface-variant" id="safetyStat">–</span></div>
+    </div>
+  </section>
+
+  <!-- Journey Steps -->
+  <section class="bg-surface rounded-2xl p-card-padding border border-outline-variant shadow-sm">
+    <h3 class="font-bold text-primary mb-4" style="font-size:14px">Step-by-Step Journey</h3>
+    <div id="legsContainer"><div class="text-center text-on-surface-variant py-4">Loading...</div></div>
+  </section>
+
+  <!-- Fare Breakdown -->
+  <section class="bg-surface rounded-2xl p-card-padding border border-outline-variant shadow-sm">
+    <h3 class="font-bold text-primary mb-4" style="font-size:14px">Fare Breakdown</h3>
+    <div id="fareContainer"><div class="text-center text-on-surface-variant py-4">Loading...</div></div>
+    <div id="antiSurgeNote"></div>
+  </section>
+
+</main>
+
+<!-- Start Journey Button -->
+<div class="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t border-outline-variant">
+  <button id="startJourneyBtn" class="w-full bg-primary text-on-primary py-4 rounded-2xl font-bold flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-all" style="font-size:16px">
+    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">navigation</span>
+    Start Journey
+  </button>
+</div>
+
+<script src="../api.js"></script>
+<script>
+const route = JSON.parse(sessionStorage.getItem('syntra_selected_route') || 'null');
+const GOOGLE_MAPS_KEY = 'AIzaSyB39Jx4B60cXPWKtA54zPX9EeXx4Ln23fw';
+
+const modeIcons  = { walk:'directions_walk',bus:'directions_bus',metro:'directions_subway',auto:'electric_rickshaw',cab:'local_taxi',train:'train' };
+const modeColors = { walk:'#2e7d32',bus:'#e65100',metro:'#1565c0',auto:'#c62828',cab:'#6a1b9a',train:'#283593' };
+
+function loadGoogleMap() {
+  if (!route) return;
+  const origin = sessionStorage.getItem('syntra_origin') || '';
+  const dest   = sessionStorage.getItem('syntra_destination') || '';
+  if (false) {
+    document.getElementById('mapPlaceholder').innerHTML = `
+      <span class="material-symbols-outlined text-5xl text-primary/30 mb-2">map</span>
+      <p class="text-label-md text-center px-4">Add your Google Maps API key in api.js to see live map</p>`;
+    return;
+  }
+  const script = document.createElement('script');
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_KEY}&libraries=places,directions&callback=initMap`;
+  script.async = true;
+  document.head.appendChild(script);
+  window.initMap = function() {
+    document.getElementById('mapPlaceholder').style.display = 'none';
+    const mapEl = document.getElementById('map');
+    const map = new google.maps.Map(mapEl, { zoom:13, mapTypeId:'roadmap', disableDefaultUI:true, zoomControl:true });
+    const svc = new google.maps.DirectionsService();
+    const renderer = new google.maps.DirectionsRenderer({ map, suppressMarkers:false });
+    svc.route({ origin, destination:dest, travelMode:google.maps.TravelMode.TRANSIT, transitOptions:{ modes:[google.maps.TransitMode.BUS, google.maps.TransitMode.SUBWAY, google.maps.TransitMode.TRAIN] } }, (res,status) => {
+      if (status === 'OK') renderer.setDirections(res);
+    });
+  };
+}
+
+if (route) {
+  document.getElementById('totalTime').textContent = (route.estimatedMinutes||'–') + ' min';
+  const fare = route.estimatedFare || route.fare || {};
+  document.getElementById('totalFare').textContent = fare.min ? `₹${fare.min}${fare.max?'–'+fare.max:''}` : '₹–';
+  document.getElementById('co2Stat').textContent = route.carbonKg ? route.carbonKg+' kg CO₂' : 'Low emission';
+  document.getElementById('safetyStat').textContent = (route.safetyScore||90) + '% Safe';
+
+  const legs = route.legs || [];
+  if (legs.length) {
+    document.getElementById('legsContainer').innerHTML = legs.map((leg,i) => `
+      <div class="flex gap-3 mb-4 relative">
+        ${i<legs.length-1?'<div class="journey-line-solid"></div>':''}
+        <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 z-10 mt-1" style="background:${modeColors[leg.mode]||'#1F4072'}">
+          <span class="material-symbols-outlined text-white" style="font-size:14px;font-variation-settings:'FILL' 1;">${modeIcons[leg.mode]||'route'}</span>
+        </div>
+        <div class="flex-1">
+          <p class="font-bold text-on-surface" style="font-size:14px">${leg.from||'–'} → ${leg.to||'–'}</p>
+          <p class="text-label-md text-on-surface-variant mt-0.5">${leg.mode.charAt(0).toUpperCase()+leg.mode.slice(1)}${leg.busNo?' · Bus '+leg.busNo:''} · ~${leg.durationMins||'?'} min</p>
+        </div>
+      </div>`).join('');
+  } else {
+    document.getElementById('legsContainer').innerHTML = '<p class="text-label-md text-on-surface-variant">No detailed steps available.</p>';
+  }
+  loadFareBreakdown();
+  loadGoogleMap();
+}
+
+async function loadFareBreakdown() {
+  if (!route?.legs) { document.getElementById('fareContainer').innerHTML = '<p class="text-label-md text-on-surface-variant">Fare data unavailable.</p>'; return; }
+  try {
+    const res = await SyntraAPI.journeyFareBreakdown(route.legs);
+    const { legs, total } = res.data || {};
+    if (!legs) throw new Error('No data');
+    document.getElementById('fareContainer').innerHTML = `
+      ${legs.map(l=>`
+        <div class="flex justify-between items-center py-2 border-b border-outline-variant last:border-0">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]" style="color:${modeColors[l.mode]||'#1F4072'}">${modeIcons[l.mode]||'route'}</span>
+            <span class="text-label-lg text-on-surface">${l.mode.charAt(0).toUpperCase()+l.mode.slice(1)}</span>
+          </div>
+          <span class="font-bold text-on-surface">₹${l.fare?.min||l.fare||'–'}${l.fare?.max?'–'+l.fare.max:''}</span>
+        </div>`).join('')}
+      <div class="flex justify-between items-center pt-3 border-t-2 border-primary mt-1">
+        <span class="font-bold text-primary" style="font-size:15px">Total Estimate</span>
+        <span class="font-bold text-primary" style="font-size:20px">₹${total?.min||'–'}${total?.max?'–'+total.max:''}</span>
+      </div>`;
+    const autoLeg = legs.find(l=>l.mode==='auto');
+    if (autoLeg?.fare?.antiSurgeNote) {
+      document.getElementById('antiSurgeNote').innerHTML = `<div class="mt-3 bg-green-50 rounded-xl p-3 flex items-start gap-2 border border-green-200"><span class="material-symbols-outlined text-success text-[18px] flex-shrink-0" style="font-variation-settings:'FILL' 1;">verified</span><span class="text-label-md text-success"><strong>Anti-Surge:</strong> ${autoLeg.fare.antiSurgeNote}</span></div>`;
+    }
+  } catch(e) {
+    const fare = route.estimatedFare;
+    document.getElementById('fareContainer').innerHTML = fare ? `<div class="flex justify-between items-center pt-1"><span class="font-bold text-primary">Estimated Total</span><span class="font-bold text-primary" style="font-size:20px">₹${fare.min||'–'}${fare.max?'–'+fare.max:''}</span></div>` : '<p class="text-label-md text-on-surface-variant">Fare data unavailable offline.</p>';
+  }
+}
+
+document.getElementById('startJourneyBtn').addEventListener('click', () => { window.location.href = 'live-trip.html'; });
+</script>
+
+<script>
+(function fixNav(){
+  document.querySelectorAll('nav a').forEach(a => {
+    const icon = a.querySelector('.material-symbols-outlined');
+    const txt = (a.textContent || '').trim().toLowerCase();
+    if (txt.includes('home')) a.href = 'home.html';
+    else if (txt.includes('route') || txt.includes('map') || txt.includes('directions')) a.href = 'routes.html';
+    else if (txt.includes('safety') || txt.includes('shield') || txt.includes('security')) a.href = 'safety-guard.html';
+    else if (txt.includes('profile') || txt.includes('person') || txt.includes('setting')) a.href = 'profile.html';
+  });
+})();
+</script>
+
+</body></html>
