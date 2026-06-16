@@ -6,7 +6,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-const BASE_URL = 'http://localhost:3000/api'; // ← change to your deployed URL
+const BASE_URL = 'https://syntra-production-ccb0.up.railway.app/api'; // ← change to your deployed URL
 
 // ── Language helper ───────────────────────────────────────────────────────────
 function getLang() {
